@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <title>Robotic Arm with Joint3</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aframe/1.7.0/aframe.min.js"></script>
+  </head>
+  <body>
+    <a-scene background="color: black">
+      <!-- Lights -->
+      <a-entity light="type: directional; intensity: 1" position="5 5 5"></a-entity>
+      <a-entity light="type: ambient; intensity: 0.5"></a-entity>
+
+      <!-- Camera -->
+      <a-entity position="0 3 10">
+        <a-camera></a-camera>
+      </a-entity>
+
+      <!-- Floor -->
+      <a-plane rotation="-90 0 0" width="20" height="20" color="#555"></a-plane>
+
+      <!-- Robotic Arm -->
+      <a-entity id="roboticArm" position="-4 0 0">
+        <!-- Base -->
+        <a-cylinder color="gray" radius="1" height="0.5"></a-cylinder>
+
+        <!-- Fixed link1 -->
+        <a-entity id="link1" position="0 0.75 0">
+          <a-box color="red" depth="0.5" height="2" width="0.5"></a-box>
+
+          <!-- Joint2 -->
+          <a-entity id="link2" position="0 1 0"
+            animation__forward="property: rotation; from: 0 0 0; to: 0 45 0; dur: 2000; startEvents: startLink2"
+            animation__back="property: rotation; from: 0 45 0; to: 0 0 0; dur: 2000; startEvents: backLink2">
+            <a-box color="blue" depth="2" height="0.4" width="0.4" position="0 0 1"></a-box>
+
+            <!-- Joint3 -->
+            <a-entity id="link3" position="0 0 2"
+              animation__forward="property: rotation; from: 0 0 0; to: 45 0 0; dur: 2000; startEvents: startLink3"
+              animation__back="property: rotation; from: 45 0 0; to: 0 0 0; dur: 2000; startEvents: backLink3">
+              <a-box color="green" depth="2" height="0.3" width="0.3" position="0 0 1"></a-box>
+
+              <!-- Gripper -->
+              <a-entity id="gripper" position="0 0 2">
+                <a-box id="fingerL" color="yellow" depth="0.2" height="0.6" width="0.2" position="-0.2 0 0"
+                  animation__open="property: position; from: -0.2 0 0; to: -0.4 0 0; dur: 1000; startEvents: startGrip"
+                  animation__close="property: position; from: -0.4 0 0; to: -0.2 0 0; dur: 1000; startEvents: closeGrip">
+                </a-box>
+                <a-box id="fingerR" color="yellow" depth="0.2" height="0.6" width="0.2" position="0.2 0 0"
+                  animation__open="property: position; from: 0.2 0 0; to: 0.4 0 0; dur: 1000; startEvents: startGrip"
+                  animation__close="property: position; from: 0.4 0 0; to: 0.2 0 0; dur: 1000; startEvents: closeGrip">
+                </a-box>
+              </a-entity>
+            </a-entity>
+          </a-entity>
+        </a-entity>
+      </a-entity>
+    </a-scene>
+
+    <script>
+      const link2 = document.getElementById('link2');
+      const link3 = document.getElementById('link3');
+      const fingerL = document.getElementById('fingerL');
+      const fingerR = document.getElementById('fingerR');
+
+      function runCycle() {
+        // Step 1: Move link2 forward
+        link2.emit('startLink2');
+
+        // Step 2: Move link3 forward
+        setTimeout(() => {
+          link3.emit('startLink3');
+        }, 2200);
+
+        // Step 3: Open gripper
+        setTimeout(() => {
+          fingerL.emit('startGrip');
+          fingerR.emit('startGrip');
+        }, 4500);
+
+        // Step 4: Close gripper
+        setTimeout(() => {
+          fingerL.emit('closeGrip');
+          fingerR.emit('closeGrip');
+        }, 6000);
+
+        // Step 5: Move link3 back
+        setTimeout(() => {
+          link3.emit('backLink3');
+        }, 7500);
+
+        // Step 6: Move link2 back
+        setTimeout(() => {
+          link2.emit('backLink2');
+        }, 9800);
+
+        // Step 7: Repeat cycle
+        setTimeout(runCycle, 12500);
+      }
+
+      runCycle();
+    </script>
+  </body>
+</html>
